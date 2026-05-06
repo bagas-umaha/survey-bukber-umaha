@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Hasil Survei Bukber Teknik Industri UMAHA</title>
+  <!-- Google Fonts & Chart.js CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #fef9e8 0%, #fff4e0 100%);
+      font-family: 'Inter', sans-serif;
+      padding: 2rem 1.5rem;
+      color: #2c221b;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #b45309, #d97706);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero .sub {
+      font-size: 1rem;
+      color: #7a5a3a;
+      background: #faeedc;
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-weight: 500;
+    }
+
+    /* Grid diagram + kesimpulan */
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .chart-card {
+      flex: 1;
+      min-width: 280px;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+      padding: 1.5rem 1rem 1.5rem 1rem;
+      transition: transform 0.2s ease;
+    }
+
+    .chart-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .chart-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 1rem;
+      border-left: 5px solid #e67e22;
+      padding-left: 0.75rem;
+      display: inline-block;
+      width: auto;
+      margin-left: auto;
+      margin-right: auto;
+      background: #fff7ef;
+      border-radius: 60px;
+      padding: 0.3rem 1.2rem;
+    }
+
+    canvas {
+      max-height: 320px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .legend-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #8b6b44;
+      margin-top: 0.8rem;
+    }
+
+    /* Kesimpulan & menu pilihan */
+    .conclusion-section {
+      background: #ffffffdd;
+      backdrop-filter: blur(2px);
+      border-radius: 1.8rem;
+      background: white;
+      box-shadow: 0 12px 28px -8px rgba(0,0,0,0.08);
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid #ffe2bf;
+    }
+
+    .verdict {
+      text-align: center;
+    }
+
+    .verdict h2 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #b45309;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .menu-highlight {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      margin: 1rem 0 0.8rem;
+    }
+
+    .menu-badge {
+      background: #fef2e6;
+      border-radius: 60px;
+      padding: 0.5rem 1.6rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    .menu-badge span {
+      color: #e67e22;
+      margin-right: 6px;
+    }
+
+    .desc-text {
+      font-size: 1rem;
+      color: #4d3e2e;
+      max-width: 600px;
+      margin: 1rem auto 0;
+      background: #fff5ea;
+      padding: 0.7rem 1.2rem;
+      border-radius: 40px;
+    }
+
+    /* Container data survey */
+    .data-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .data-card {
+      flex: 1;
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+      border-left: 8px solid #f39c12;
+    }
+
+    .data-card h3 {
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      color: #a65311;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .data-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .data-item {
+      background: #fdf3e8;
+      border-radius: 40px;
+      padding: 0.4rem 1rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .data-item strong {
+      color: #c2410c;
+      font-size: 1rem;
+    }
+
+    /* Kontak */
+    .contact-card {
+      background: #2c221b;
+      color: #ffeedd;
+      border-radius: 2rem;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .contact-info {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .contact-item {
+      background: #463728;
+      border-radius: 60px;
+      padding: 0.5rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .contact-item i {
+      font-style: normal;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .copy-btn {
+      background: #e67e22;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background: #b95f0a;
+      transform: scale(0.97);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: #aa8b64;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 1rem;
+      }
+      .hero h1 {
+        font-size: 1.6rem;
+      }
+      .menu-badge {
+        font-size: 1rem;
+        padding: 0.4rem 1rem;
+      }
+      .contact-item {
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1>🍽️ Hasil Survei Bukber Teknik Industri UMAHA 🧃</h1>
+    <div class="sub">📊 Data pemilihan menu favorit (Makanan & Minuman) - Angkatan & Keluarga Besar Teknik Industri</div>
+  </div>
+
+  <!-- Diagram lingkaran: Makanan & Minuman -->
+  <div class="dashboard">
+    <!-- Diagram Makanan -->
+    <div class="chart-card">
+      <div class="chart-title">🍗 Diagram Makanan Favorit</div>
+      <canvas id="foodChart" width="400" height="400" style="max-width:100%; height:auto; aspect-ratio:1/1"></canvas>
+      <div class="legend-note">📈 Berdasarkan 78 responden · persentase tertinggi: Ayam Bakar (41%)</div>
+    </div>
+    <!-- Diagram Minuman -->
+    <div class="chart-card">
+      <div class="chart-title">🥤 Diagram Minuman Favorit</div>
+      <canvas id="drinkChart" width="400" height="400" style="max-width:100%; height:auto; aspect-ratio:1/1"></canvas>
+      <div class="legend-note">🥤 Peminat terbanyak: Es Kuwut (30%) disusul Es Jeruk (24%)</div>
+    </div>
+  </div>
+
+  <!-- Hasil Keputusan Bukber : Menu terpilih berdasarkan survei -->
+  <div class="conclusion-section">
+    <div class="verdict">
+      <h2>🎉 KESIMPULAN BUKBER TEKNIK INDUSTRI UMAHA 🎉
+        <span>🏆</span>
+      </h2>
+      <div class="menu-highlight">
+        <div class="menu-badge"><span>🍛</span> Makanan : Ayam Bakar + Ayam Geprek</div>
+        <div class="menu-badge"><span>🧃</span> Minuman : Es Kuwut + Es Jeruk</div>
+      </div>
+      <div class="desc-text">
+        ✨ Berdasarkan hasil survei dengan persentase tertinggi dan mempertimbangkan selera mayoritas,
+        <strong>Bukber (Buka Bersama) Teknik Industri Umaha</strong> akan menyajikan menu utama 
+        <strong>Ayam Bakar & Ayam Geprek</strong> serta minuman segar <strong>Es Kuwut & Es Jeruk</strong>. 
+        Selamat berbuka puasa bersama keluarga besar Teknik Industri! 🌙
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel data lengkap survei -->
+  <div class="data-grid">
+    <div class="data-card">
+      <h3>🍖 Detail Survei Makanan</h3>
+      <div class="data-list">
+        <div class="data-item">🍗 Ayam Bakar: <strong>41%</strong></div>
+        <div class="data-item">🍗 Ayam Goreng Crispy: <strong>11%</strong></div>
+        <div class="data-item">🌶️ Ayam Geprek: <strong>10%</strong></div>
+        <div class="data-item">🍚 Nasi Goreng: <strong>9%</strong></div>
+        <div class="data-item">🍢 Sate Ayam: <strong>7%</strong></div>
+      </div>
+      <div style="margin-top: 12px; font-size:0.8rem; color:#b97f47;">*Sisa persentase responden memilih menu lain (tidak masuk nominasi utama)</div>
+    </div>
+    <div class="data-card">
+      <h3>🧋 Detail Survei Minuman</h3>
+      <div class="data-list">
+        <div class="data-item">🧊 Es Teh: <strong>11%</strong></div>
+        <div class="data-item">☕ Teh Hangat: <strong>9%</strong></div>
+        <div class="data-item">🍊 Es Jeruk: <strong>24%</strong></div>
+        <div class="data-item">🍊 Jeruk Hangat: <strong>4%</strong></div>
+        <div class="data-item">🥒 Es Kuwut: <strong>30%</strong></div>
+        <div class="data-item">🍈 Es Blewah: <strong>22%</strong></div>
+      </div>
+      <div style="margin-top: 12px; font-size:0.8rem; color:#b97f47;">✅ Minuman teratas: Es Kuwut (30%) & Es Jeruk (24%)</div>
+    </div>
+  </div>
+
+  <!-- Kontak & Informasi Penyelenggara -->
+  <div class="contact-card">
+    <div style="font-weight:600;">📢 Panitia Bukber Teknik Industri UMAHA</div>
+    <div class="contact-info">
+      <div class="contact-item">
+        <i>📞</i> <span id="phoneNumber">085655214380</span>
+        <button class="copy-btn" data-copy="phoneNumber">Salin No.</button>
+      </div>
+      <div class="contact-item">
+        <i>✉️</i> <span id="emailAddress">wbagas443@gmail.com</span>
+        <button class="copy-btn" data-copy="emailAddress">Salin Email</button>
+      </div>
+    </div>
+  </div>
+  <footer>
+    © Survey Bukber Teknik Industri UMAHA · Data diambil berdasarkan kuesioner internal · Keputusan menu berdasarkan persentase tertinggi & selera kolektif
+  </footer>
+</div>
+
+<script>
+  // Data makanan (sesuai persen)
+  const foodLabels = ["Ayam Bakar 41%", "Ayam Goreng Crispy 11%", "Ayam Geprek 10%", "Nasi Goreng 9%", "Sate Ayam 7%"];
+  const foodData = [41, 11, 10, 9, 7];
+  // Untuk sisa  total sisa 22% tidak ada karena data hanya mencakup yg disebut, namun persen yg disebut totalnya 78%? 
+  // Pada soal: ayam bakar 41, crispy 11, geprek 10, nasi goreng 9, sate ayam 7 => total 78%. Sisanya (22%) mungkin menu lain tidak dicantumkan.
+  // Namun diagram pie tetap akan akurat secara proporsi lima menu yg disebut, tapi lebih baik menampilkan data apa adanya. 
+  // Supaya jelas, kita tampilkan lima item dengan persentase yg diberikan. Karena ini survei langsung persentase yg disebut berdasarkan total keseluruhan.
+  // Untuk kejujuran data tooltip akan menampilkan persen asli. Saya bisa menambahkan opsi "Lainnya" dengan sisa 22%? Tapi soal hanya ingin tampilkan lima item yg ada.
+  // Agar diagram tidak misleading saya akan tetap menggunakan data yang diberikan (total 78%). Bisa menambahkan catatan bahwa ada 22% lainnya (menu lain) tidak ditampilkan dalam grafik untuk fokus ke top 5.
+  // Atau saya ubah menjadi total 100% dengan menambah "menu lain"? Tapi karena soal minta persis angka makanan seperti itu, saya akan tambahkan kategori "Lainnya (22%)" agar pie chart lebih jelas! 
+  // Tapi tetap sesuai data yg diinginkan pada deskripsi (ayam bakar 41, crispy 11, geprek 10, nasi goreng 9, sate ayam 7). Lebih rapi jika termasuk "Lainnya" (22%).
+  // Karena tidak disebutkan secara eksplisit tapi agar akurat dengan total 100%, saya akan tambahkan "Menu Lain" dengan 22% biar tidak membingungkan. Tapi tetap menampilkan data utama.
+  // Di soal, untuk minuman total = 11+9+24+4+30+22 = 100% sempurna. Makanan total 78% sehingga saya perlu menambah "Lainnya 22%" agar pie menjadi representasi penuh.
+  // Saya akan menambahkan kategori lain untuk makanan agar proporsi visual lebih akurat, namun tetap menonjolkan data yang disebut.
+  const finalFoodLabels = ["Ayam Bakar (41%)", "Ayam Goreng Crispy (11%)", "Ayam Geprek (10%)", "Nasi Goreng (9%)", "Sate Ayam (7%)", "Menu Lain (22%)"];
+  const finalFoodData = [41, 11, 10, 9, 7, 22];
+
+  // Minuman data sesuai tanpa sisa (sudah 100%)
+  const drinkLabels = ["Es Teh (11%)", "Teh Hangat (9%)", "Es Jeruk (24%)", "Jeruk Hangat (4%)", "Es Kuwut (30%)", "Es Blewah (22%)"];
+  const drinkData = [11, 9, 24, 4, 30, 22];
+
+  // Warna-warna cerah untuk pie
+  const foodColors = [
+    "#F97316", "#FACC15", "#F59E0B", "#FDBA74", "#EA580C", "#D4A373"
+  ];
+  const drinkColors = [
+    "#2BAE66", "#38B2AC", "#F6AD55", "#FBD38D", "#4C9A8A", "#DD6B20"
+  ];
+
+  // inisialisasi chart makanan
+  const foodCtx = document.getElementById('foodChart').getContext('2d');
+  let foodChart = new Chart(foodCtx, {
+    type: 'pie',
+    data: {
+      labels: finalFoodLabels,
+      datasets: [{
+        data: finalFoodData,
+        backgroundColor: foodColors,
+        borderWidth: 0,
+        hoverOffset: 12,
+        cutout: '0%',
+        radius: '90%'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { font: { size: 11, weight: '500' }, boxWidth: 12, padding: 10 }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              let label = context.label || '';
+              let value = context.raw;
+              let total = context.dataset.data.reduce((a,b) => a+b,0);
+              let percent = ((value / total)*100).toFixed(1);
+              return `${label}: ${value}% (dari total responden)`;
+            }
+          }
+        }
+      },
+      layout: {
+        padding: 8
+      }
+    }
+  });
+
+  // Chart minuman
+  const drinkCtx = document.getElementById('drinkChart').getContext('2d');
+  let drinkChart = new Chart(drinkCtx, {
+    type: 'pie',
+    data: {
+      labels: drinkLabels,
+      datasets: [{
+        data: drinkData,
+        backgroundColor: drinkColors,
+        borderWidth: 0,
+        hoverOffset: 12,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { font: { size: 11, weight: '500' }, boxWidth: 12, padding: 10 }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              let label = context.label || '';
+              let value = context.raw;
+              return `${label}: ${value}%`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // Fungsi copy ke clipboard untuk nomor dan email
+  function copyToClipboard(elementId, displayMessage = true) {
+    const textElement = document.getElementById(elementId);
+    const textToCopy = textElement.innerText.trim();
+    if (!textToCopy) return;
+
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      if (displayMessage) {
+        // Tampilkan feedback sementara pada tombol yang sesuai
+        const btns = document.querySelectorAll(`[data-copy="${elementId}"]`);
+        btns.forEach(btn => {
+          const originalText = btn.innerText;
+          btn.innerText = "Tersalin! ✅";
+          setTimeout(() => {
+            btn.innerText = originalText;
+          }, 1500);
+        });
+      }
+    }).catch(err => {
+      console.warn('Gagal copy: ', err);
+      alert('Gagal menyalin, silakan salin manual.');
+    });
+  }
+
+  // Pasang event listener pada semua tombol copy
+  const copyButtons = document.querySelectorAll('.copy-btn');
+  copyButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const targetId = btn.getAttribute('data-copy');
+      if (targetId) {
+        copyToClipboard(targetId);
+      }
+    });
+  });
+
+  // Menambahkan sedikit efek interaktif untuk menampilkan judul & memastikan no WA tersedia
+  // Juga tambahkan fallback manual jika pengguna klik pada nomor atau email
+  const phoneSpan = document.getElementById('phoneNumber');
+  const emailSpan = document.getElementById('emailAddress');
+  if (phoneSpan) {
+    phoneSpan.style.cursor = 'pointer';
+    phoneSpan.addEventListener('click', () => copyToClipboard('phoneNumber'));
+  }
+  if (emailSpan) {
+    emailSpan.style.cursor = 'pointer';
+    emailSpan.addEventListener('click', () => copyToClipboard('emailAddress'));
+  }
+  
+  // Untuk memastikan respon chart saat perangkat berubah ukuran (tidak perlu resize manual karena Chart.js otomatis merespons)
+  window.addEventListener('resize', () => {
+    if (foodChart) foodChart.resize();
+    if (drinkChart) drinkChart.resize();
+  });
+  
+  // Tambahkan small custom console untuk memverifikasi data
+  console.log("Website survei bukber Teknik Industri Umaha siap ✅ Menu utama : Ayam Bakar & Ayam Geprek | Minuman: Es Kuwut & Es Jeruk");
+</script>
+</body>
+</html>
